@@ -116,6 +116,18 @@ Live asset checks passed:
 
 Browser verification is continuing with cache-busted reload and tab navigation.
 
+Cache-busted live desktop verification completed:
+
+- Homepage and dashboard navigation loaded.
+- `Hasil Terverifikasi` menu appeared.
+- Summary tab displayed 6.975 OD routes and two cluster profiles.
+- Cluster Rute OD tab loaded profiles, K=2 metrics, silhouette, charts and route pagination.
+- Hubungan Variabel tab loaded five verified correlation rows.
+- Temporal H1 tab loaded odds ratio, confidence interval, placebo result and subset limitation.
+- Metodologi tab loaded clustering, classification, correlation, temporal and causal disclosures.
+- No new React runtime error was observed during verified tab navigation.
+- The verified JSON asset loaded successfully from GitHub Pages.
+
 ## 14. Remaining limitations
 
 - Real mobile device testing was not available.
@@ -126,3 +138,14 @@ Browser verification is continuing with cache-busted reload and tab navigation.
 ## 15. Rollback
 
 Do not force-push or delete branches. Roll back by reverting the release commit and redeploying through `npm run deploy`.
+
+## 16. Final release status
+
+**Deployed and live-verified on desktop to the extent browser automation permits.**
+
+Live URL: `https://noeryz.github.io/dashboard-flights/`
+
+Release commits:
+
+- `0c153d0` — verified dashboard integration.
+- `e203256` — final release report and prose readiness documentation.
