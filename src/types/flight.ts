@@ -1,9 +1,6 @@
 export type ActiveMenu =
   | 'OVERVIEW'
   | 'RELATIONSHIPS'
-  | 'CLASSIFICATION'
-  | 'ROUTE_CLUSTERING'
-  | 'VERIFIED_ANALYSIS'
   | 'AIRLINE'
   | 'ROUTE'
   | 'AIRPORT'
@@ -21,26 +18,24 @@ export interface RawFlightRow {
   DEST_CITY_NAME?: string;
   DEPARTURES_PERFORMED: number;
   SCHEDULED_FLIGHTS: number;
-  PASSENGERS?: number | null;
-  SEATS?: number | null;
+  PASSENGERS: number;
+  SEATS: number;
   FREIGHT?: number;
   DISTANCE?: number;
   CANCELLED_FLIGHTS: number;
   DIVERTED_FLIGHTS: number;
   ARR_DELAY_FLIGHTS: number;
   DEP_DELAY_FLIGHTS: number;
-  ARRIVAL_OBSERVATIONS?: number;
-  DEPARTURE_OBSERVATIONS?: number;
   TOTAL_ARR_DELAY_MINUTES: number;
   CARRIER_DELAY_MINUTES: number;
   WEATHER_DELAY_MINUTES: number;
   NAS_DELAY_MINUTES: number;
   SECURITY_DELAY_MINUTES: number;
   LATE_AIRCRAFT_DELAY_MINUTES: number;
-  SEAT_LOAD_FACTOR?: number | null;
-  DELAY_RATE?: number | null;
+  SEAT_LOAD_FACTOR?: number;
+  DELAY_RATE?: number;
   CANCELLED_RATE?: number;
-  OTP_RATE?: number | null;
+  OTP_RATE?: number;
   AVG_DELAY_MINUTES?: number;
 }
 
@@ -62,12 +57,11 @@ export interface FilterState {
 
 export interface DynamicKPIs {
   totalFlights: number;
-  arrivalObservations: number;
-  totalPassengers: number | null;
+  totalPassengers: number;
   delayRate: number;
   avgDelayMinutes: number | null;
   cancelRate: number;
-  seatLoadFactor: number | null;
+  seatLoadFactor: number;
   otpRate: number;
   totalEconomicCostUSD: number;
 }

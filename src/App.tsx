@@ -13,9 +13,6 @@ import { RoutePanel } from './components/dashboard/RoutePanel';
 import { AnalystDataTable } from './components/dashboard/AnalystDataTable';
 import { MethodologyPanel } from './components/dashboard/MethodologyPanel';
 import { RelationshipsPanel } from './components/dashboard/RelationshipsPanel';
-import { ClassificationPanel } from './components/dashboard/ClassificationPanel';
-import { RouteClusteringPanel } from './components/dashboard/RouteClusteringPanel';
-import { VerifiedAnalysisPanel } from './components/dashboard/VerifiedAnalysisPanel';
 import type { ActiveMenu } from './types/flight';
 
 export default function App() {
@@ -189,9 +186,6 @@ export default function App() {
                   <>
                     {activeMenu === 'OVERVIEW' && <OverviewPanel />}
                     {activeMenu === 'RELATIONSHIPS' && <RelationshipsPanel />}
-                    {activeMenu === 'CLASSIFICATION' && <ClassificationPanel />}
-                    {activeMenu === 'ROUTE_CLUSTERING' && <RouteClusteringPanel />}
-                    {activeMenu === 'VERIFIED_ANALYSIS' && <VerifiedAnalysisPanel />}
                     {activeMenu === 'AIRLINE' && <CarrierPanel />}
                     {activeMenu === 'AIRPORT' && <AirportPanel />}
                     {activeMenu === 'FACTORS' && <FactorsPanel />}

@@ -38,7 +38,6 @@ import {
   Cell,
 } from 'recharts';
 import { getCarrierDisplayName } from '../../utils/referenceData';
-import { getArrivalDelayObservations } from '../../utils/metricHelpers';
 
 interface ActiveMonthDotProps {
   cx?: number;
@@ -112,8 +111,8 @@ export const OverviewPanel: React.FC = () => {
   }, [filteredRows, activeMonth]);
 
   const fullMonthlyTrend = useMemo(() => {
-    const monthStats: Record<number, { volume: number; arrivalObservations: number; delayedFlights: number }> = {};
-    for (let m = 1; m <= 12; m++) monthStats[m] = { volume: 0, arrivalObservations: 0, delayedFlights: 0 };
+    const monthStats: Record<number, { volume: number; delayedFlights: number }> = {};
+    for (let m = 1; m <= 12; m++) monthStats[m] = { volume: 0, delayedFlights: 0 };
 
     rawRows.forEach((r) => {
       if (filters.year !== 'ALL' && String(r.YEAR) !== filters.year) return;
@@ -122,7 +121,6 @@ export const OverviewPanel: React.FC = () => {
 
       if (monthStats[m]) {
         monthStats[m].volume += Number(r.DEPARTURES_PERFORMED || 0);
-        monthStats[m].arrivalObservations += getArrivalDelayObservations(r);
         monthStats[m].delayedFlights += Number(r.ARR_DELAY_FLIGHTS || 0);
       }
     });
@@ -134,11 +132,8 @@ export const OverviewPanel: React.FC = () => {
         monthFull: MONTH_NAMES_FULL[mNum - 1],
         monthShort: MONTH_NAMES_SHORT[mNum - 1],
         volume: stats.volume,
-        arrivalObservations: stats.arrivalObservations,
         delayedFlights: stats.delayedFlights,
-        delayRate: stats.arrivalObservations > 0
-          ? Number(((stats.delayedFlights / stats.arrivalObservations) * 100).toFixed(1))
-          : null,
+        delayRate: stats.volume > 0 ? Number(((stats.delayedFlights / stats.volume) * 100).toFixed(1)) : null,
       };
     });
   }, [rawRows, filters.year, filters.carrier]);
@@ -148,11 +143,11 @@ export const OverviewPanel: React.FC = () => {
   }, [fullMonthlyTrend, zoomRange]);
   const peakMonth = visibleMonthlyTrend.reduce(
     (peak, month) => month.volume > peak.volume ? month : peak,
-    visibleMonthlyTrend[0] ?? { monthFull: '—', monthShort: '—', volume: 0, arrivalObservations: 0, delayedFlights: 0, delayRate: null, monthNum: 0 },
+    visibleMonthlyTrend[0] ?? { monthFull: '—', monthShort: '—', volume: 0, delayedFlights: 0, delayRate: null, monthNum: 0 },
   );
   const quietMonth = visibleMonthlyTrend.reduce(
     (quiet, month) => month.volume < quiet.volume ? month : quiet,
-    visibleMonthlyTrend[0] ?? { monthFull: '—', monthShort: '—', volume: 0, arrivalObservations: 0, delayedFlights: 0, delayRate: null, monthNum: 0 },
+    visibleMonthlyTrend[0] ?? { monthFull: '—', monthShort: '—', volume: 0, delayedFlights: 0, delayRate: null, monthNum: 0 },
   );
   const highestMonthlyDelayRate = visibleMonthlyTrend
     .filter((month) => month.volume > 0 && month.delayRate !== null)
@@ -196,38 +191,26 @@ export const OverviewPanel: React.FC = () => {
       <section className="rounded-3xl cockpit-card-cyan p-6">
         <div className="flex items-center gap-2">
           <HelpCircle className="h-5 w-5 text-cyan-300" />
-          <h2 className="font-mono text-sm font-bold uppercase tracking-wide text-white">Ringkasan Analisis</h2>
+          <h2 className="font-mono text-sm font-bold uppercase tracking-wide text-white">Rumusan Masalah</h2>
         </div>
         <div className="mt-4">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wide text-cyan-200">Pertanyaan utama</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wide text-cyan-200">Problem Statement</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Bagaimana volume penerbangan, keterlambatan, pembatalan, dan keterisian kursi bergerak pada periode 2024–2025?
+              Bagaimana distribusi ketepatan waktu (delay) dan volume penerbangan antar maskapai, bandara, dan bulan, serta kategori keterlambatan mana yang mencatat menit delay terbanyak?
             </p>
           </div>
         </div>
         <p className="mt-4 border-t border-slate-800 pt-3 text-xs text-slate-400">
-          Angka pada kartu berikut menyesuaikan filter tahun, bulan, maskapai, dan rute aktif. Waktu mengubah cakupan ringkasan, bukan temuan model yang disimpan sebagai hasil tetap.
+          Filter tahun, bulan, dan maskapai mengubah semua angka pada ringkasan.
         </p>
       </section>
-
-      <InsightCard title="Temuan lintas analisis">
-        Dashboard menggambarkan operasi penerbangan 2024–2025 secara deskriptif. Pada filter saat ini tercatat
-        {' '}<strong>{formatNum(kpis.totalFlights)} keberangkatan terlaksana</strong>, dengan
-        {' '}<strong>{kpis.delayRate}% kedatangan terlambat</strong> dan
-        {' '}<strong>{kpis.cancelRate}% pembatalan</strong>. Angka ini menunjukkan frekuensi,
-        bukan penyebab keterlambatan.
-        {' '}Analisis OD terverifikasi mengelompokkan 6.975 rute menjadi dua profil K-Means: rute yang umumnya sibuk
-        dengan delay lebih rendah, dan rute yang umumnya lebih sepi dengan delay serta pembatalan lebih tinggi.
-        Korelasi yang tersedia bersifat eksploratif. H1 temporal pada subset 500 carrier–rute hanya menunjukkan
-        asosiasi yang terbatas dan tidak dinyatakan sebagai dampak sebab-akibat.
-      </InsightCard>
 
       {/* 6 KARTU RINGKASAN UTAMA */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="p-4 rounded-2xl cockpit-card-cyan">
           <div className="flex items-center justify-between text-[10px] font-mono text-cyan-400 font-bold uppercase">
-            <span>Keberangkatan terlaksana</span>
+            <span>Total Penerbangan</span>
             <Activity className="w-3.5 h-3.5 text-cyan-400" />
           </div>
           <p className="text-xl font-black font-mono text-white mt-2">{formatNum(kpis.totalFlights)}</p>
@@ -235,10 +218,10 @@ export const OverviewPanel: React.FC = () => {
 
         <div className="p-4 rounded-2xl cockpit-card-normal">
           <div className="flex items-center justify-between text-[10px] font-mono text-slate-300 font-bold uppercase">
-            <span>Observasi kedatangan</span>
+            <span>Total Penumpang</span>
             <Users className="w-3.5 h-3.5 text-cyan-400" />
           </div>
-          <p className="text-xl font-black font-mono text-slate-100 mt-2">{formatNum(kpis.arrivalObservations)}</p>
+          <p className="text-xl font-black font-mono text-slate-100 mt-2">{formatNum(kpis.totalPassengers)}</p>
         </div>
 
         <div className="p-4 rounded-2xl cockpit-card-rose">
@@ -269,17 +252,17 @@ export const OverviewPanel: React.FC = () => {
 
         <div className="p-4 rounded-2xl cockpit-card-normal">
           <div className="flex items-center justify-between text-[10px] font-mono text-emerald-400 font-bold uppercase">
-            <span>Tepat waktu saat tiba</span>
+            <span>Seat Load Factor</span>
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
           </div>
-          <p className="text-xl font-black font-mono text-emerald-400 mt-2">{kpis.otpRate}%</p>
+          <p className="text-xl font-black font-mono text-emerald-400 mt-2">{kpis.seatLoadFactor}%</p>
         </div>
       </div>
 
       <InsightCard title="Cara membaca ringkasan">
-        Delay rate = penerbangan tiba terlambat dibagi observasi kedatangan valid (penerbangan batal dan divert
-        tidak masuk denominator). Pembatalan dibandingkan dengan jadwal; tepat waktu adalah komplemen dari delay
-        pada observasi kedatangan. Data penumpang dan kursi tidak tersedia di On-Time.
+        Delay rate = frekuensi; rata-rata menit = durasi pada catatan yang memiliki menit teramati. Pembatalan
+        dibandingkan dengan jadwal, load factor membandingkan penumpang dengan kursi. Data berupa agregat bulanan,
+        bukan catatan tiap penerbangan.
       </InsightCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

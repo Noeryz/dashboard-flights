@@ -74,8 +74,8 @@ export const MethodologyPanel: React.FC = () => {
       </section>
 
       <InsightCard title="Sumber dan unit observasi">
-        Dashboard membaca ekstrak BTS On-Time bulanan yang disiapkan dari 24 CSV sumber dan file koordinat
-        bandara. Sumber BTS dapat diperiksa di{' '}
+        Dashboard membaca <code>data_dashboard_final.csv</code> dan <code>airports_coords.csv</code>. Informasi
+        proyek menyebut BTS/T-100; situs BTS dapat dibuka di{' '}
         <a
           href="https://www.transtats.bts.gov/"
           target="_blank"
@@ -84,10 +84,9 @@ export const MethodologyPanel: React.FC = () => {
         >
           transtats.bts.gov
         </a>
-        . Setiap baris adalah agregat bulan–maskapai–rute, bukan satu penerbangan. T-100 diaudit terpisah dan
-        tidak digabungkan karena grain/kunci segmennya belum dapat dipastikan. Koordinat hanya dipakai untuk
-        menempatkan bandara di peta. Agregat carrier–rute–bulan juga dipadankan dengan T-100 untuk
-        memperoleh penumpang, kursi, dan keterisian kursi pada jalur yang cocok.
+        . Berkas yang tersedia tidak mencatat tanggal unduh atau langkah pengolahannya. CSV merangkum data per
+        bulan, maskapai, bandara asal, dan tujuan; satu baris bukan satu penerbangan. Koordinat hanya dipakai
+        untuk menempatkan bandara di peta.
       </InsightCard>
 
       <InsightCard title="Mengapa sebagian carrier tampil sebagai kode?">
@@ -110,14 +109,14 @@ export const MethodologyPanel: React.FC = () => {
 
       <section className="grid gap-3 md:grid-cols-2">
         <FieldGroup
-          title="Traffic & ketersediaan"
-          fields="DEPARTURES_PERFORMED · SCHEDULED_FLIGHTS · DISTANCE"
-          purpose="Keberangkatan dilakukan tidak termasuk pembatalan; jumlah terjadwal mencakup seluruh catatan jadwal. Jarak adalah rata-rata jarak penerbangan pada agregat. On-Time tidak menyediakan penumpang, kursi, atau kargo; nilainya tidak ditaksir dari T-100."
+          title="Traffic & kapasitas"
+          fields="DEPARTURES_PERFORMED · PASSENGERS · SEATS · FREIGHT · DISTANCE"
+          purpose="Jumlah keberangkatan menunjukkan banyaknya penerbangan. Penumpang dan kursi memberi gambaran kapasitas. Load factor adalah total penumpang dibagi total kursi. Kargo dan jarak memberi konteks perjalanan."
         />
         <FieldGroup
           title="Delay & pembatalan"
-          fields="ARRIVAL_OBSERVATIONS · ARR_DELAY_FLIGHTS · TOTAL_ARR_DELAY_MINUTES · AVG_DELAY_MINUTES · CANCELLED_FLIGHTS · DIVERTED_FLIGHTS · DELAY_RATE · OTP_RATE"
-          purpose="Delay rate = penerbangan tiba terlambat ≥15 menit ÷ kedatangan valid (tidak dibatalkan/dialihkan dan ARR_DELAY tercatat). Rata-rata menit hanya memakai menit positif pada penerbangan terlambat. Pembatalan dan pengalihan adalah jumlah terpisah."
+          fields="ARR_DELAY_FLIGHTS · TOTAL_ARR_DELAY_MINUTES · AVG_DELAY_MINUTES · CANCELLED_FLIGHTS · DIVERTED_FLIGHTS · DELAY_RATE · OTP_RATE"
+          purpose="Persentase keterlambatan membandingkan penerbangan terlambat dengan jumlah keberangkatan. Rata-rata menit hanya memakai durasi yang tercatat lebih dari nol. Pembatalan dan pengalihan ditampilkan sebagai jumlah; keduanya bukan persentase."
         />
         <FieldGroup
           title="Kategori delay"
@@ -127,15 +126,14 @@ export const MethodologyPanel: React.FC = () => {
         <FieldGroup
           title="Periode & dimensi analisis"
           fields="YEAR · MONTH · UNIQUE_CARRIER · ORIGIN · DEST · ORIGIN_CITY_NAME · DEST_CITY_NAME"
-          purpose="Kolom ini membantu membandingkan bulan, maskapai, bandara, dan rute. Agregat dashboard tidak memuat tanggal, jam penerbangan, atau nomor penerbangan; dataset sumber aslinya memiliki tanggal."
+          purpose="Kolom ini membantu membandingkan bulan, maskapai, bandara, dan rute. Data tidak memuat tanggal, hari, jam penerbangan, atau nomor penerbangan."
         />
       </section>
 
       <InsightCard title="Batas penting untuk menjawab pertanyaan penelitian">
-        Dashboard ini memakai agregat bulanan untuk eksplorasi dan asosiasi, bukan untuk mengidentifikasi sebab
-        akibat. Waktu berangkat/jam, cuaca eksternal, penumpang, dan kursi tidak tersedia pada agregat yang
-        digunakan. Untuk analisis tingkat penerbangan, kembali ke catatan On-Time mentah dan dokumentasikan
-        pemrosesannya.
+        Data berisi ringkasan bulanan, bukan rincian setiap penerbangan. Hasil menunjukkan pola pada data yang
+        tersedia, tetapi tidak menjelaskan penyebab keterlambatan atau memprediksi periode berikutnya. Data juga
+        tidak memuat tanggal dan jam penerbangan maupun informasi cuaca dari luar dataset.
       </InsightCard>
     </div>
   );
